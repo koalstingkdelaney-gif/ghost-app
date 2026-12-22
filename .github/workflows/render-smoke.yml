@@ -1,0 +1,20 @@
+name: Render startup smoke test
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m py_compile main.py
+      - run: python - <<'PY'
+        import runpy
+        source = open("main.py", encoding="utf-8").read()
+        compile(source, "main.py", "exec")
+        print("main.py syntax OK")
+        PY
