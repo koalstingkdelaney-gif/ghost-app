@@ -137,6 +137,10 @@ class DistributedMasterRouter(BaseHTTPRequestHandler):
         current_ui_version = v_row[0] if v_row else "v3.0-Matrix"
         conn.close()
 
+        if self.path == "/healthz":
+            self._send_response(json.dumps({"status": "ok"}), content_type="application/json")
+            return
+
         if self.path == "/api/messages":
             conn = sqlite3.connect(DB_FILE)
             cursor = conn.cursor()
@@ -167,11 +171,11 @@ class DistributedMasterRouter(BaseHTTPRequestHandler):
             return
 
         if self.path == "/app":
-            dashboard_html = f"""
+            dashboard_html = """
             <!DOCTYPE html>
             <html>
             <head>
-                <title>GhostCorp Distributed Matrix ({current_ui_version})</title>
+                <title>GhostCorp Distributed Matrix (__CURRENT_UI_VERSION__)</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <style>
                     * {{ box-sizing: border-box; }}
@@ -196,7 +200,7 @@ class DistributedMasterRouter(BaseHTTPRequestHandler):
             <body>
                 <div class="header">
                     <h2>GhostCorp Distributed Matrix</h2>
-                    <span id="uiVerBadge" style="font-size: 11px; color: #ff0055; border: 1px solid #ff0055; padding: 4px 8px; border-radius: 4px;">State: {current_ui_version}</span>
+                    <span id="uiVerBadge" style="font-size: 11px; color: #ff0055; border: 1px solid #ff0055; padding: 4px 8px; border-radius: 4px;">State: __CURRENT_UI_VERSION__</span>
                 </div>
                 
                 <div class="main-layout">
@@ -282,6 +286,7 @@ class DistributedMasterRouter(BaseHTTPRequestHandler):
             </body>
             </html>
             """
+            dashboard_html = dashboard_html.replace("__CURRENT_UI_VERSION__", current_ui_version)
             self._send_response(dashboard_html)
             return
 
